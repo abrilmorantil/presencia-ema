@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Presencia — Estudio Miguel Alonso</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ofi-bg: #E1F5EE;
+    --ofi-text: #085041;
+    --ofi-accent: #1D9E75;
+    --home-bg: #EEEDFE;
+    --home-text: #26215C;
+    --home-accent: #534AB7;
+    --lic-bg: #F1EFE8;
+    --lic-text: #5F5E5A;
+    --surface: #ffffff;
+    --surface-2: #F7F6F3;
+    --border: rgba(0,0,0,0.07);
+    --text-primary: #1a1a1a;
+    --text-secondary: #6b6b6b;
+    --text-tertiary: #9a9a9a;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --font: 'DM Sans', system-ui, sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--surface-2);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .widget { max-width: 860px; margin: 0 auto; }
+
+  .header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .studio-tag {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin-bottom: 6px;
+  }
+  .page-title {
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -.02em;
+    line-height: 1;
+  }
+  .header-right { text-align: right; }
+  .date-main {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    text-transform: capitalize;
+  }
+  .cycle-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 4px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-tertiary);
+    background: rgba(0,0,0,0.05);
+    padding: 3px 8px;
+    border-radius: 99px;
+  }
+  .cycle-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--ofi-accent);
+    display: inline-block;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1.75rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .stat-card.ofi::before   { background: var(--ofi-accent); }
+  .stat-card.home::before  { background: var(--home-accent); }
+  .stat-card.total::before { background: #D3D1C7; }
+  .stat-num {
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -.03em;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    margin-top: 5px;
+    font-weight: 500;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+  }
+
+  .day-nav {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 1.75rem;
+    flex-wrap: wrap;
+  }
+  .day-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 18px;
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text-secondary);
+    transition: all .15s ease;
+  }
+  .day-btn:hover { background: var(--surface-2); }
+  .day-btn.active { background: var(--text-primary); color: #fff; border-color: var(--text-primary); }
+  .day-btn .day-short { font-size: 10px; opacity: .55; font-family: var(--font-mono); }
+  .day-btn.today-ring { border-color: var(--ofi-accent); }
+
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .col-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .col-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .col-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+  }
+  .col-count {
+    margin-left: auto;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-tertiary);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 1px 7px;
+    border-radius: 99px;
+  }
+  .people-list {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .person-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .person-row:last-child { border-bottom: none; }
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .av-ofi  { background: var(--ofi-bg);  color: var(--ofi-text); }
+  .av-home { background: var(--home-bg); color: var(--home-text); }
+  .av-lic  { background: var(--lic-bg);  color: var(--lic-text); }
+  .person-name { font-size: 13px; font-weight: 500; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 99px;
+    flex-shrink: 0;
+  }
+  .badge-lic { background: var(--lic-bg);  color: var(--lic-text); }
+  .badge-rot { background: var(--home-bg); color: var(--home-text); }
+  .empty-state { padding: 20px 16px; font-size: 13px; color: var(--text-tertiary); font-style: italic; text-align: center; }
+
+  .loading-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    gap: 10px;
+    color: var(--text-tertiary);
+    font-size: 13px;
+  }
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid var(--border);
+    border-top-color: var(--ofi-accent);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-banner {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #991B1B;
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  .footer {
+    margin-top: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .footer-text { font-size: 11px; color: var(--text-tertiary); font-family: var(--font-mono); }
+  .refresh-btn {
+    font-family: var(--font);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-tertiary);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 4px 12px;
+    cursor: pointer;
+  }
+  .refresh-btn:hover { background: var(--surface); color: var(--text-primary); }
+
+  @media (max-width: 560px) {
+    .columns { grid-template-columns: 1fr; }
+    .page-title { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="widget">
+
+  <div class="header">
+    <div>
+      <div class="studio-tag">Estudio Miguel Alonso</div>
+      <div class="page-title">¿Quién está hoy?</div>
+    </div>
+    <div class="header-right">
+      <div class="date-main" id="fecha-main"></div>
+      <div class="cycle-tag"><span class="cycle-dot"></span><span id="semana-tag">cargando...</span></div>
+    </div>
+  </div>
+
+  <div id="error-banner" class="error-banner"></div>
+
+  <div class="stats-row">
+    <div class="stat-card ofi">
+      <div class="stat-num" id="s-ofi">—</div>
+      <div class="stat-label">En oficina</div>
+    </div>
+    <div class="stat-card home">
+      <div class="stat-num" id="s-home">—</div>
+      <div class="stat-label">Home office</div>
+    </div>
+    <div class="stat-card total">
+      <div class="stat-num" id="s-total">—</div>
+      <div class="stat-label">Total equipo</div>
+    </div>
+  </div>
+
+  <div class="day-nav" id="day-nav"></div>
+
+  <div id="main-content">
+    <div class="loading-state"><div class="spinner"></div> Cargando datos...</div>
+  </div>
+
+  <div class="footer">
+    <span class="footer-text" id="last-update"></span>
+    <button class="refresh-btn" onclick="loadData()">↻ Actualizar</button>
+  </div>
+
+</div>
+
+<script>
+// ─── CONFIGURACIÓN ────────────────────────────────────────────────────────────
+// URL directa al JSON generado por Power Automate
+const JSON_URL = 'https://emalonso.sharepoint.com/PresenciaData/presencia.json';
+
+// Fecha ancla: primer lunes del ciclo semana 1
+// Esta semana (30 marzo 2026) es semana 1, así que calculamos hacia atrás
+const FECHA_ANCLA = new Date('2026-03-30');
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+const DIAS       = ['Lunes','Martes','Miercoles','Jueves','Viernes'];
+const DIAS_CORTO = ['Lun','Mar','Mié','Jue','Vie'];
+
+function getSemanaActual() {
+  const hoy  = new Date();
+  const diff = Math.floor((hoy - FECHA_ANCLA) / (7 * 24 * 3600 * 1000));
+  return (((diff % 4) + 4) % 4) + 1;
+}
+
+function getDiaHoy() {
+  const d = new Date().getDay();
+  return { 1:'Lunes', 2:'Martes', 3:'Miercoles', 4:'Jueves', 5:'Viernes' }[d] || 'Lunes';
+}
+
+function initials(name) {
+  return (name || '').trim().split(/\s+/).slice(0,2).map(w => w[0] || '').join('').toUpperCase();
+}
+
+// ─── ESTADO ───────────────────────────────────────────────────────────────────
+let fijos     = [];
+let rotativos = [];
+let semana    = 1;
+let diaActivo = 'Lunes';
+
+// ─── PARSEO DEL JSON ──────────────────────────────────────────────────────────
+// El JSON generado por Power Automate tiene formato OData de SharePoint
+// Cada item tiene las columnas directamente: Title, Lunes, Martes, etc.
+function parsearFijos(items) {
+  return items.map(r => ({
+    n:    r.Title || '',
+    lic:  !!(r.Licencia === true || r.Licencia === 'true' || r.Licencia === 1),
+    dias: DIAS.filter(d => r[d] === true || r[d] === 'true' || r[d] === 1),
+    tipo: 'fijo',
+  }));
+}
+
+function parsearRotativos(items) {
+  const rotMap = {};
+  items.forEach(r => {
+    const nombre = r.Title || '';
+    if (!rotMap[nombre]) rotMap[nombre] = { n: nombre, s: {}, tipo: 'rotativo' };
+    const sem = parseInt(r.Semana, 10);
+    rotMap[nombre].s[sem] = DIAS.filter(d => r[d] === true || r[d] === 'true' || r[d] === 1);
+  });
+  return Object.values(rotMap);
+}
+
+// ─── CARGA ────────────────────────────────────────────────────────────────────
+async function loadData() {
+  document.getElementById('main-content').innerHTML =
+    '<div class="loading-state"><div class="spinner"></div> Cargando datos...</div>';
+  document.getElementById('error-banner').style.display = 'none';
+
+  semana    = getSemanaActual();
+  diaActivo = getDiaHoy();
+  document.getElementById('semana-tag').textContent = `Ciclo · semana ${semana} de 4`;
+
+  try {
+    const res = await fetch(JSON_URL, { credentials: 'same-origin' });
+    if (!res.ok) throw new Error(`No se pudo leer el archivo (${res.status})`);
+    const data = await res.json();
+
+    fijos     = parsearFijos(data.fijos || []);
+    rotativos = parsearRotativos(data.rotaciones || []);
+
+    document.getElementById('last-update').textContent =
+      'Actualizado ' + new Date().toLocaleTimeString('es-AR', { hour:'2-digit', minute:'2-digit' });
+
+    buildDayNav();
+    render(diaActivo);
+
+  } catch (err) {
+    const banner = document.getElementById('error-banner');
+    banner.textContent = '⚠ ' + err.message + ' — Si el problema persiste, ejecutá el flujo de Power Automate manualmente.';
+    banner.style.display = 'block';
+    document.getElementById('main-content').innerHTML =
+      '<div class="loading-state" style="color:#991B1B">No se pudieron cargar los datos.</div>';
+    console.error(err);
+  }
+}
+
+// ─── NAV DÍAS ─────────────────────────────────────────────────────────────────
+function buildDayNav() {
+  const hoy = getDiaHoy();
+  const nav = document.getElementById('day-nav');
+  nav.innerHTML = '';
+  DIAS.forEach((dia, i) => {
+    const btn = document.createElement('button');
+    const isHoy = dia === hoy;
+    btn.className = 'day-btn' + (isHoy ? ' today-ring' : '') + (dia === diaActivo ? ' active' : '');
+    btn.innerHTML = `<span class="day-short">${DIAS_CORTO[i]}</span><span>${isHoy ? 'Hoy' : dia}</span>`;
+    btn.onclick = () => {
+      document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      diaActivo = dia;
+      render(dia);
+    };
+    nav.appendChild(btn);
+  });
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function estaEnOfi(p, dia) {
+  if (p.lic) return false;
+  if (p.tipo === 'fijo')     return p.dias.includes(dia);
+  if (p.tipo === 'rotativo') return (p.s[semana] || []).includes(dia);
+  return false;
+}
+
+function buildCard(p, enOfi) {
+  const avCls    = p.lic ? 'av-lic' : enOfi ? 'av-ofi' : 'av-home';
+  const badgeLic = p.lic ? '<span class="badge badge-lic">Licencia</span>' : '';
+  const badgeRot = (!p.lic && p.tipo === 'rotativo') ? '<span class="badge badge-rot">Rotativo</span>' : '';
+  return `<div class="person-row">
+    <div class="avatar ${avCls}">${initials(p.n)}</div>
+    <div class="person-name">${p.n}</div>
+    ${badgeLic}${badgeRot}
+  </div>`;
+}
+
+function render(dia) {
+  const enOfi  = [];
+  const enHome = [];
+  [...fijos, ...rotativos].forEach(p => {
+    estaEnOfi(p, dia) ? enOfi.push(p) : enHome.push(p);
+  });
+
+  document.getElementById('s-ofi').textContent   = enOfi.length;
+  document.getElementById('s-home').textContent  = enHome.length;
+  document.getElementById('s-total').textContent = enOfi.length + enHome.length;
+
+  document.getElementById('main-content').innerHTML = `
+    <div class="columns">
+      <div>
+        <div class="col-header">
+          <span class="col-dot" style="background:var(--ofi-accent)"></span>
+          <span class="col-title">En oficina</span>
+          <span class="col-count">${enOfi.length}</span>
+        </div>
+        <div class="people-list">
+          ${enOfi.length ? enOfi.map(p => buildCard(p, true)).join('') : '<div class="empty-state">Nadie en oficina</div>'}
+        </div>
+      </div>
+      <div>
+        <div class="col-header">
+          <span class="col-dot" style="background:var(--home-accent)"></span>
+          <span class="col-title">Home office</span>
+          <span class="col-count">${enHome.length}</span>
+        </div>
+        <div class="people-list">
+          ${enHome.length ? enHome.map(p => buildCard(p, false)).join('') : '<div class="empty-state">Todos en oficina</div>'}
+        </div>
+      </div>
+    </div>`;
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+document.getElementById('fecha-main').textContent =
+  new Date().toLocaleDateString('es-AR', { weekday:'long', day:'numeric', month:'long' });
+
+loadData();
+</script>
+</body>
+</html>
